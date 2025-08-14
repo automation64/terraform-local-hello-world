@@ -1,4 +1,4 @@
-# Terrafor Module
+# Terrafor Module: terraform-local-hello-world
 
 ## Purpose
 
