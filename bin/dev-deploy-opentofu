@@ -19,10 +19,7 @@ source ./bin/dev-set || { echo 'dev-set:Error: unable to load dev environment' 2
 source ./bin/dev-env-gitops &&
   source ./bin/dev-env-opentofu || exit 1
 # shellcheck source-path=lib/bl64
-source "${DEV_LIB_BASHLIB64_TARGET}/bashlib64-module-txt.bash" &&
-  source "${DEV_LIB_BASHLIB64_TARGET}/bashlib64-module-fmt.bash" &&
-  source "${DEV_LIB_BASHLIB64_TARGET}/bashlib64-module-fs.bash" &&
-  source "${DEV_LIB_BASHLIB64_TARGET}/bashlib64-core.bash" || exit 1
+source "${DEV_LIB_BASHLIB64_TARGET}/bashlib64-core.bash" || exit 1
 
 declare MY_MODULE="${1:-}"
 declare MY_VERSION="${2:-}"
@@ -32,24 +29,27 @@ function my_deploy() {
   bl64_dbg_app_show_function
   cd "$MY_STAGING" &&
     "$DEV_LIB_OPENTOFU_BIN" init -input=false &&
-    "$DEV_LIB_OPENTOFU_BIN" plan -input=false -concise
+    "$DEV_LIB_OPENTOFU_BIN" apply -input=false
 }
 
 function my_initialize() {
   bl64_dbg_app_show_function
+  bl64_msg_show_about
 
   MY_STAGING="${DEV_PATH_PROF_BUILD}/${DEV_ENV_GITOPS_TAG_OPENTOFU}/${MY_MODULE}/${MY_VERSION}"
 
-  if [[ "$DEV_PROFILE" == 'none' ]]; then
-    bl64_msg_show_error 'undefined target profile (DEV_PROFILE)'
-    return $BL64_LIB_ERROR_PARAMETER_MISSING
+  if [[ "$DEV_ENV_GITOPS_ENABLED" == 'NO' ]]; then
+    bl64_msg_show_error 'imcompatible task. Repository is not GitOps64 enabled. (DEV_ENV_GITOPS_ENABLED)'
+    return $BL64_LIB_ERROR_TASK_REQUIREMENTS
   fi
+
   bl64_check_command "$DEV_LIB_OPENTOFU_BIN" &&
+    bl64_check_directory "$MY_STAGING" &&
     bl64_check_parameter 'MY_MODULE' &&
     bl64_check_parameter 'MY_VERSION' &&
-    bl64_check_directory "$MY_STAGING" &&
-    bl64_msg_show_about &&
+    db64_profile_check &&
     bl64_msg_show_setup "$BL64_VAR_DEFAULT" \
+      'DEV_PROFILE' \
       'MY_MODULE' \
       'MY_VERSION' \
       'MY_STAGING'
