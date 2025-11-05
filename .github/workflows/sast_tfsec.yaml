@@ -1,5 +1,5 @@
 ---
-# template: 1.1.0
+# template: 1.1.1
 name: "SAST / TFSec"
 
 env:
@@ -37,7 +37,9 @@ jobs:
         run: "./bin/dev-lib-base"
 
       - name: "Download tools"
-        run: "./bin/dev-lib-tfsec"
+        run: |
+          ./bin/dev-lib-opentofu
+          ./bin/dev-lib-tfsec
 
       - name: "Prepare for testing"
         run: "./bin/dev-build-opentofu"

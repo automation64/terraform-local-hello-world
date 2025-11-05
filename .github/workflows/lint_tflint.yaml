@@ -1,5 +1,5 @@
 ---
-# template: 1.1.0
+# template: 1.1.1
 name: "Lint / TFLint"
 
 env:
@@ -36,7 +36,9 @@ jobs:
         run: "./bin/dev-lib-base"
 
       - name: "Download tools"
-        run: "./bin/dev-lib-tflint"
+        run: |
+          ./bin/dev-lib-opentofu
+          ./bin/dev-lib-tflint
 
       - name: "Prepare for testing"
         run: "./bin/dev-build-opentofu"
